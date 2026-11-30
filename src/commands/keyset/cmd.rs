@@ -642,7 +642,7 @@ enum ImportKeyCommands {
         private_id: String,
 
         /// The key's DNSSEC security algorithm.
-        algorithm: SecurityAlgorithm,
+        algorithm: String,
 
         /// Value to put in the DNSKEY flags field.
         flags: u16,
@@ -2971,6 +2971,7 @@ impl WorkSpace {
                 coupled,
             } => {
                 let pool = self.state.kmip.get_pool(&mut self.pools, &server)?;
+                let algorithm = algorithm_from_nmemonic(&algorithm)?;
                 let keypair =
                     kmip::KeyPair::from_metadata(algorithm, flags, &private_id, &public_id, pool)
                         .map_err(|e| {
@@ -5565,6 +5566,36 @@ fn parse_opt_pathbuf(value: &str) -> Result<Option<PathBuf>, Error> {
     }
     let path_buf = PathBuf::from(value);
     Ok(Some(path_buf))
+}
+
+/// Convert &str to SecurityAlgorithm. Unfortunately, SecurityAlgorithm
+/// offers nothing to convert from nmemonics.
+fn algorithm_from_nmemonic(algorithm: &str) -> Result<SecurityAlgorithm, Error> {
+    // Ideally, SecurityAlgorithm should offer a method to parse a
+    // Mnemonic. Unfortunaty it doesn't. Just parse the strings we support
+    // here.
+
+    // Try SecurityAlgorithm::from_str first.
+    match SecurityAlgorithm::from_str(algorithm) {
+        Ok(a) => Ok(a),
+        Err(_) => {
+            if algorithm == "RSASHA256" {
+                Ok(SecurityAlgorithm::RSASHA256)
+            } else if algorithm == "RSASHA512" {
+                Ok(SecurityAlgorithm::RSASHA512)
+            } else if algorithm == "ECDSAP256SHA256" {
+                Ok(SecurityAlgorithm::ECDSAP256SHA256)
+            } else if algorithm == "ECDSAP384SHA384" {
+                Ok(SecurityAlgorithm::ECDSAP384SHA384)
+            } else if algorithm == "ED25519" {
+                Ok(SecurityAlgorithm::ED25519)
+            } else if algorithm == "ED448" {
+                Ok(SecurityAlgorithm::ED448)
+            } else {
+                Err(format!("unknown algorithm {algorithm}\n").into())
+            }
+        }
+    }
 }
 
 /// Check whether signatures need to be renewed.
