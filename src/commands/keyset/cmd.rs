@@ -5568,6 +5568,7 @@ fn parse_opt_pathbuf(value: &str) -> Result<Option<PathBuf>, Error> {
     Ok(Some(path_buf))
 }
 
+#[cfg(feature = "kmip")]
 /// Convert &str to SecurityAlgorithm. Unfortunately, SecurityAlgorithm
 /// offers nothing to convert from nmemonics.
 fn algorithm_from_nmemonic(algorithm: &str) -> Result<SecurityAlgorithm, Error> {
