@@ -23,6 +23,10 @@ Released yyyy-mm-dd.
 - Update KMIP related crates to gain improved KMIP server compatibility.
   ([#222] by @ximon18)
 
+### Other changes
+
+- Log initial naming and renaming of KMIP key labels. ([#195] @by ximon18)
+
 [#222]: https://github.com/NLnetLabs/dnst/pull/222
 
 
