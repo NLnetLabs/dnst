@@ -6801,15 +6801,6 @@ async fn check_ds_for_address(
 
     let mut extra_ds = HashSet::new();
 
-    debug!(
-        "Check DS RRset: checking for keys {:?}",
-        target_dnskey
-            .iter()
-            .map(|r| r.data().display_zonefile(DisplayKind::Simple).to_string())
-            .collect::<Vec<_>>()
-    );
-    debug!("Check DS RRset: checking records {records:?} on server {address}");
-
     for r in records {
         if r.owner() != zone {
             continue;
@@ -6820,13 +6811,6 @@ async fn check_ds_for_address(
                 .data()
                 .digest(zone, r.data().digest_type())
                 .expect("should not fail");
-            debug!(
-                "algorithm {} {} digest {:?} {:?}",
-                r.data().algorithm(),
-                target_r.data().algorithm(),
-                r.data().digest(),
-                digest.as_ref()
-            );
             r.data().algorithm() == target_r.data().algorithm()
                 && r.data().digest() == digest.as_ref()
         });
