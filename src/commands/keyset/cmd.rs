@@ -7144,7 +7144,16 @@ fn check_rrsigs(
                 // efficient. Therefore, if the mismatch is at an NSEC3 then
                 // remember this by setting result to WaitNextSerial but
                 // keep checking.
-                if rtype != Rtype::NSEC3 {
+                //
+                // It is possible to query for NSEC records but not always.
+                // If a nameserver serve both this zone and a child zone, then
+                // a query for the NSEC record at the delegation will return
+                // the NSEC record at the apex of the child zone. The easiest
+                // solution is to treat NSEC records the same as NSEC3 records.
+                // In theory only delegation NSEC records, i.e. those with a
+                // bit set for the NS record, need to treated different. The
+                // complexity is probably not worth it.
+                if rtype != Rtype::NSEC && rtype != Rtype::NSEC3 {
                     let mut set_str = "".to_string();
                     let mut expected_set_str = "".to_string();
                     let mut first = true;
