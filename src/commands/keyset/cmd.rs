@@ -2971,7 +2971,7 @@ impl WorkSpace {
                 coupled,
             } => {
                 let pool = self.state.kmip.get_pool(&mut self.pools, &server)?;
-                let algorithm = algorithm_from_nmemonic(&algorithm)?;
+                let algorithm = algorithm_from_mnemonic(&algorithm)?;
                 let keypair =
                     kmip::KeyPair::from_metadata(algorithm, flags, &private_id, &public_id, pool)
                         .map_err(|e| {
@@ -5570,8 +5570,8 @@ fn parse_opt_pathbuf(value: &str) -> Result<Option<PathBuf>, Error> {
 
 #[cfg(feature = "kmip")]
 /// Convert &str to SecurityAlgorithm. Unfortunately, SecurityAlgorithm
-/// offers nothing to convert from nmemonics.
-fn algorithm_from_nmemonic(algorithm: &str) -> Result<SecurityAlgorithm, Error> {
+/// offers nothing to convert from mnemonics.
+fn algorithm_from_mnemonic(algorithm: &str) -> Result<SecurityAlgorithm, Error> {
     // Ideally, SecurityAlgorithm should offer a method to parse a
     // Mnemonic. Unfortunaty it doesn't. Just parse the strings we support
     // here.
