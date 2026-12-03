@@ -6834,6 +6834,8 @@ async fn check_ds_for_address(
 
     let mut max_ttl = Ttl::from_secs(0);
 
+    let mut extra_ds = HashSet::new();
+
     for r in records {
         if r.owner() != zone {
             continue;
@@ -6859,24 +6861,26 @@ async fn check_ds_for_address(
                 "Check DS RRset: unexpected DS record {} found on server {}",
                 r, address
             );
-            return Ok(AutoActionsResult::Wait {
-                until: now + r.ttl().into_duration(),
-                notice: format!(
-                    "Check DS RRset: unexpected DS record {} found on server {}",
-                    r, address
-                ),
-            });
+            extra_ds.insert(r);
         }
-        continue;
     }
     let dnskey = target_dnskey.iter().next();
     if let Some(dnskey) = dnskey {
         debug!("Check DS RRset: DS record that corresponds to a DNSKEY with key tag {} not present on server {}", dnskey.data().key_tag(), address);
         let ttl = dnskey.ttl();
-        Ok(AutoActionsResult::Wait { until: now + ttl.into_duration(), notice: format!("Check DS RRset: DS record that corresponds to a DNSKEY with key tag {} not present on server {}", dnskey.data().key_tag(), address) })
-    } else {
-        Ok(AutoActionsResult::Ok)
+        return Ok(AutoActionsResult::Wait { until: now + ttl.into_duration(), notice: format!("Check DS RRset: DS record that corresponds to a DNSKEY with key tag {} not present on server {}", dnskey.data().key_tag(), address) });
     }
+    let ds = extra_ds.iter().next();
+    if let Some(ds) = ds {
+        return Ok(AutoActionsResult::Wait {
+            until: now + ds.ttl().into_duration(),
+            notice: format!(
+                "Check DS RRset: unexpected DS record {} found on server {}",
+                ds, address
+            ),
+        });
+    }
+    Ok(AutoActionsResult::Ok)
 }
 
 /// Check whether a nameserver at a specific address has the right SOA serial
@@ -7175,7 +7179,16 @@ fn check_rrsigs(
                 // efficient. Therefore, if the mismatch is at an NSEC3 then
                 // remember this by setting result to WaitNextSerial but
                 // keep checking.
-                if rtype != Rtype::NSEC3 {
+                //
+                // It is possible to query for NSEC records but not always.
+                // If a nameserver serve both this zone and a child zone, then
+                // a query for the NSEC record at the delegation will return
+                // the NSEC record at the apex of the child zone. The easiest
+                // solution is to treat NSEC records the same as NSEC3 records.
+                // In theory only delegation NSEC records, i.e. those with a
+                // bit set for the NS record, need to treated different. The
+                // complexity is probably not worth it.
+                if rtype != Rtype::NSEC && rtype != Rtype::NSEC3 {
                     let mut set_str = "".to_string();
                     let mut expected_set_str = "".to_string();
                     let mut first = true;
