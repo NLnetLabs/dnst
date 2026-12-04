@@ -22,12 +22,27 @@ Released yyyy-mm-dd.
 
 - Update KMIP related crates to gain improved KMIP server compatibility.
   ([#222] by @ximon18)
+- In keyset, improve key roll automation. In particular better instructions
+  for updating the DS record in the parent zone and treat NSEC the same as
+  NSEC3 when checking for signature propagation. ([#226] by @Philip-NLnetLabs)
+- In keyset, fix bug in automatic key rolls where dnst keyset would panic
+  under some circumstances. ([#218] by @Philip-NLnetLabs)
 
 ### Other changes
 
-- Log initial naming and renaming of KMIP key labels. ([#195] @by ximon18)
+- Log initial naming and renaming of KMIP key labels. ([#195] by @ximon18)
+- Accept a mnemonic for the algorithm in keyset import * kmip. ([#225] by
+  @Philip-NLnetLabs)
+- In keyset, a better error message for Cascade users when trying to
+  start a KSK or ZSK roll and CSK use is specified. ([#221] by
+  @Philip-NLnetLabs)
 
+[#195]: https://github.com/NLnetLabs/dnst/pull/195
+[#218]: https://github.com/NLnetLabs/dnst/pull/218
+[#221]: https://github.com/NLnetLabs/dnst/pull/221
 [#222]: https://github.com/NLnetLabs/dnst/pull/222
+[#225]: https://github.com/NLnetLabs/dnst/pull/225
+[#226]: https://github.com/NLnetLabs/dnst/pull/226
 
 
 ## v0.3.0-alpha
