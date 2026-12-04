@@ -14,9 +14,9 @@ Released yyyy-mm-dd.
 ### Acknowledgements
 -->
 
-## Unreleased version
+## v0.3.1-alpha
 
-Released yyyy-mm-dd.
+Released 2026-12-04.
 
 ### Bug fixes
 
