@@ -1,6 +1,7 @@
 # Prepare
 - add new O/S versions in pkg/rules/packages-to-build.yml if needed
 - update Changelog.md with the release date, version X.Y.Z[-NNN] and release summary
+  - do not commit the changes yet.
 
 # Make a release branch and test packaging
 - git checkout -b release-vX.Y.Z[-xxx]
