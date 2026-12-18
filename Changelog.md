@@ -14,6 +14,23 @@ Released yyyy-mm-dd.
 ### Acknowledgements
 -->
 
+## Unreleased version
+
+Released yyyy-mm-dd.
+
+### Breaking changes
+### New
+### Bug fixes
+### Other changes
+### Documentation improvements
+
+- Threat model ([#223])
+
+### Known issues
+### Acknowledgements
+
+[#223]: https://github.com/NLnetLabs/dnst/pull/223
+
 ## v0.3.1-alpha
 
 Released 2026-12-04.
